@@ -5,6 +5,8 @@
   "compilerOptions": {
     "deleteOutDir": true,
     "builder": "swc",
-    "typeCheck": false
+    "typeCheck": false,
+    "watchAssets": true,
+    "assets": ["common/mail/templates/**/*.hbs"]
   }
 }
