@@ -12,30 +12,41 @@ import { ConfigService } from '@nestjs/config';
 import { PORT } from './common/consts';
 import { BusinessException } from './common/filters/business.exception';
 import { MailerService } from '@nestjs-modules/mailer';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { CACHE_MANAGER, CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import { InjectRedis } from '@nestjs-modules/ioredis';
 import Redis from 'ioredis';
 
 @Controller()
 export class AppController {
+
+  a = 1
   constructor(
     private readonly appService: AppService,
     private readonly configServe: ConfigService,
     private readonly mailerService: MailerService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
-    @InjectRedis() private readonly redis: Redis,
+    // @InjectRedis() private readonly redis: Redis,
   ) { }
 
+
   @Get()
-  async getRedisCache(@Query("redisToken") token: string) {
-    const redisToken = await this.redis.get("redisToken");
-    console.log("redis有值吗", redisToken, token)
-    if (redisToken) return redisToken;
-    // 设置过期时间
-    await this.redis.set("redisToken", token, "EX", 60);
-    return token;
+  @CacheKey('custom_key')
+  @CacheTTL(6000) // 接口缓存时间
+  async getCacheKey() {
+    console.log("缓存接口")
+    return this.a++;
   }
+
+  // @Get()
+  // async getRedisCache(@Query("redisToken") token: string) {
+  //   const redisToken = await this.redis.get("redisToken");
+  //   console.log("redis有值吗", redisToken, token)
+  //   if (redisToken) return redisToken;
+  //   // 设置过期时间
+  //   await this.redis.set("redisToken", token, "EX", 60);
+  //   return token;
+  // }
 
   @Get()
   async getCache(@Query("token") token: string) {
