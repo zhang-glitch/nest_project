@@ -1,8 +1,10 @@
 import {
   Controller,
   Get,
+  Inject,
   NotFoundException,
   Post,
+  Query,
   Version,
 } from '@nestjs/common';
 import { AppService } from './app.service';
@@ -10,6 +12,10 @@ import { ConfigService } from '@nestjs/config';
 import { PORT } from './common/consts';
 import { BusinessException } from './common/filters/business.exception';
 import { MailerService } from '@nestjs-modules/mailer';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
+import { InjectRedis } from '@nestjs-modules/ioredis';
+import Redis from 'ioredis';
 
 @Controller()
 export class AppController {
@@ -17,7 +23,28 @@ export class AppController {
     private readonly appService: AppService,
     private readonly configServe: ConfigService,
     private readonly mailerService: MailerService,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    @InjectRedis() private readonly redis: Redis,
   ) { }
+
+  @Get()
+  async getRedisCache(@Query("redisToken") token: string) {
+    const redisToken = await this.redis.get("redisToken");
+    console.log("redis有值吗", redisToken, token)
+    if (redisToken) return redisToken;
+    // 设置过期时间
+    await this.redis.set("redisToken", token, "EX", 60);
+    return token;
+  }
+
+  @Get()
+  async getCache(@Query("token") token: string) {
+    const cacheToken = await this.cacheManager.get("token");
+    console.log("有值吗", cacheToken, token)
+    if (cacheToken) return cacheToken;
+    await this.cacheManager.set("token", token);
+    return token;
+  }
 
   @Get()
   @Version('1')
@@ -27,6 +54,7 @@ export class AppController {
     // throw new BusinessException("处理异常")
     return '111';
   }
+
   @Get()
   @Version('2')
   getHello2(): string {
