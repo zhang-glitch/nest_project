@@ -19,3 +19,13 @@ export const REDIS_PORT = "REDIS_PORT"
 export const REDIS_PASS = "REDIS_PASS"
 export const CACHE_TTL = "CACHE_TTL"
 
+// database
+export const DATABASE = {
+  TYPE: "DB_TYPE",
+  HOST: "DB_HOST",
+  PORT: "DB_PORT",
+  USER: "DB_USER",
+  PASS: "DB_PASS",
+  NAME: "DB_NAME"
+}
+

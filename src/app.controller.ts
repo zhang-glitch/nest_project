@@ -16,6 +16,9 @@ import { CACHE_MANAGER, CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import { InjectRedis } from '@nestjs-modules/ioredis';
 import Redis from 'ioredis';
+import { InjectRepository } from '@nestjs/typeorm';
+import { User } from './user/user.entity';
+import { Repository } from 'typeorm';
 
 @Controller()
 export class AppController {
@@ -27,7 +30,19 @@ export class AppController {
     private readonly mailerService: MailerService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     // @InjectRedis() private readonly redis: Redis,
+    @InjectRepository(User) private readonly userRepository: Repository<User>,
   ) { }
+
+  @Get()
+  async getHello3() {
+    return await this.userRepository.find();
+  }
+
+  @Get()
+  getHello1(): string {
+    console.log("appService注入的内容", this.appService)
+    return "111";
+  }
 
 
   @Get()

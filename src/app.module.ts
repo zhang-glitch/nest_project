@@ -10,6 +10,11 @@ import { CacheModule as MyCacheModule } from './routes/cache/cache.module';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { CacheInterceptor, CacheModule } from '@nestjs/cache-manager';
 import { TestController } from './routes/test/test.controller';
+import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { ConfigService } from '@nestjs/config';
+import { DATABASE } from './common/consts';
+import { User } from './user/user.entity';
+
 
 @Module({
   imports: [ConfigModule, LogsModule, MailModule,
@@ -25,9 +30,29 @@ import { TestController } from './routes/test/test.controller';
       max: 100,
       isGlobal: true,
     }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        type: configService.get(DATABASE.TYPE),
+        host: configService.get(DATABASE.HOST),
+        port: +configService.get(DATABASE.PORT),
+        username: configService.get(DATABASE.USER),
+        password: configService.get(DATABASE.PASS),
+        database: configService.get(DATABASE.NAME),
+        autoLoadEntities: true, // 是否自动加载实体，指定该选项后，通过 forFeature() 方法注册的每个实体都将自动添加到配置对象的 entities 数组中。
+        synchronize: true, // 是否自动同步数据库
+      } as TypeOrmModuleOptions),
+    }),
+    TypeOrmModule.forFeature([User]),
     MyCacheModule
   ],
   controllers: [AppController, TestController],
-  providers: [AppService],
+  // providers: [AppService],
+  providers: [{
+    provide: AppService,
+    useValue: { // 注入的AppService实例将被替换成useValue中传递的内容
+      a: 1
+    }
+  }],
 })
 export class AppModule { }
