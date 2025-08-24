@@ -14,6 +14,7 @@ import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { DATABASE } from './common/consts';
 import { User } from './user/user.entity';
+import { PrismaModule } from './database/prisma/prisma.module';
 
 
 @Module({
@@ -44,7 +45,8 @@ import { User } from './user/user.entity';
       } as TypeOrmModuleOptions),
     }),
     TypeOrmModule.forFeature([User]),
-    MyCacheModule
+    MyCacheModule,
+    PrismaModule
   ],
   controllers: [AppController, TestController],
   // providers: [AppService],

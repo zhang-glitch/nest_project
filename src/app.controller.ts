@@ -19,6 +19,7 @@ import Redis from 'ioredis';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './user/user.entity';
 import { Repository } from 'typeorm';
+import { PrismaService } from './database/prisma/prisma.service';
 
 @Controller()
 export class AppController {
@@ -30,12 +31,14 @@ export class AppController {
     private readonly mailerService: MailerService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     // @InjectRedis() private readonly redis: Redis,
-    @InjectRepository(User) private readonly userRepository: Repository<User>,
+    // @InjectRepository(User) private readonly userRepository: Repository<User>,
+    private readonly prismaService: PrismaService,
   ) { }
 
   @Get()
   async getHello3() {
-    return await this.userRepository.find();
+    // return await this.userRepository.find(); // typeorm
+    return await (this.prismaService).user.findMany({}) // prisma
   }
 
   @Get()
