@@ -20,6 +20,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './user/user.entity';
 import { Repository } from 'typeorm';
 import { PrismaService } from './database/prisma/prisma.service';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 
 @Controller()
 export class AppController {
@@ -32,13 +34,15 @@ export class AppController {
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     // @InjectRedis() private readonly redis: Redis,
     // @InjectRepository(User) private readonly userRepository: Repository<User>,
-    private readonly prismaService: PrismaService,
+    // private readonly prismaService: PrismaService,
+    @InjectModel(User.name) private userModel: Model<User>
   ) { }
 
   @Get()
   async getHello3() {
     // return await this.userRepository.find(); // typeorm
-    return await (this.prismaService).user.findMany({}) // prisma
+    // return await (this.prismaService).user.findMany({}) // prisma
+    return await this.userModel.find().exec(); // mongodb
   }
 
   @Get()

@@ -26,6 +26,7 @@ export const DATABASE = {
   PORT: "DB_PORT",
   USER: "DB_USER",
   PASS: "DB_PASS",
-  NAME: "DB_NAME"
+  NAME: "DB_NAME",
+  MONGO_URL: "MONGO_URL"
 }
 

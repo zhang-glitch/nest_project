@@ -15,6 +15,8 @@ import { ConfigService } from '@nestjs/config';
 import { DATABASE } from './common/consts';
 import { User } from './user/user.entity';
 import { PrismaModule } from './database/prisma/prisma.module';
+import { MongooseModule } from '@nestjs/mongoose';
+import { UserSchema } from './user/user.schema';
 
 
 @Module({
@@ -46,7 +48,16 @@ import { PrismaModule } from './database/prisma/prisma.module';
     }),
     TypeOrmModule.forFeature([User]),
     MyCacheModule,
-    PrismaModule
+    PrismaModule,
+    MongooseModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.get(DATABASE.MONGO_URL),
+        useNewUrlParser: true,
+        useUnifiedTopology: true,
+      }),
+    }),
+    MongooseModule.forFeature([{ name: User.name, schema: UserSchema }])
   ],
   controllers: [AppController, TestController],
   // providers: [AppService],
