@@ -27,6 +27,14 @@ export const DATABASE = {
   USER: "DB_USER",
   PASS: "DB_PASS",
   NAME: "DB_NAME",
-  MONGO_URL: "MONGO_URL"
+  MONGO_URL: "MONGO_URL",
+  SYNC: "DB_SYNC",
+  AUTOLOAD: "DB_AUTOLOAD",
 }
 
+
+// module
+export const PRISMA_CLIENT_TOKEN = "PRISMA_CLIENT_TOKEN"
+
+// typeorm 连接池提供者token
+export const TYPEORM_CONNECTIONS = "TYPEORM_CONNECTIONS"

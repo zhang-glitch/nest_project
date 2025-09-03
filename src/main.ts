@@ -26,6 +26,8 @@ async function bootstrap() {
 
   })
   app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
+  // 开启全局hooks
+  app.enableShutdownHooks();
   // http错误拦截器后注册
   if (isGloabalFilter)
     app.useGlobalFilters(

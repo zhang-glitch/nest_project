@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { AppService } from './app.service';
 import { ConfigService } from '@nestjs/config';
-import { PORT } from './common/consts';
+import { PORT, PRISMA_CLIENT_TOKEN } from './common/consts';
 import { BusinessException } from './common/filters/business.exception';
 import { MailerService } from '@nestjs-modules/mailer';
 import { CACHE_MANAGER, CacheKey, CacheTTL } from '@nestjs/cache-manager';
@@ -22,6 +22,7 @@ import { Repository } from 'typeorm';
 import { PrismaService } from './database/prisma/prisma.service';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { PrismaClient } from '@prisma/client';
 
 @Controller()
 export class AppController {
@@ -33,16 +34,17 @@ export class AppController {
     private readonly mailerService: MailerService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     // @InjectRedis() private readonly redis: Redis,
-    // @InjectRepository(User) private readonly userRepository: Repository<User>,
+    @InjectRepository(User) private readonly userRepository: Repository<User>,
     // private readonly prismaService: PrismaService,
-    @InjectModel(User.name) private userModel: Model<User>
+    // @InjectModel(User.name) private userModel: Model<User>
+    // @Inject(PRISMA_CLIENT_TOKEN) private prismaService: PrismaClient
   ) { }
 
   @Get()
   async getHello3() {
-    // return await this.userRepository.find(); // typeorm
+    return await this.userRepository.find(); // typeorm
     // return await (this.prismaService).user.findMany({}) // prisma
-    return await this.userModel.find().exec(); // mongodb
+    // return await this.userModel.find().exec(); // mongodb
   }
 
   @Get()

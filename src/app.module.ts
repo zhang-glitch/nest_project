@@ -17,6 +17,7 @@ import { User } from './user/user.entity';
 import { PrismaModule } from './database/prisma/prisma.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { UserSchema } from './user/user.schema';
+import { TypeormCoreModule } from './database/typeorm/typeorm-core.module';
 
 
 @Module({
@@ -33,19 +34,20 @@ import { UserSchema } from './user/user.schema';
       max: 100,
       isGlobal: true,
     }),
-    TypeOrmModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: configService.get(DATABASE.TYPE),
-        host: configService.get(DATABASE.HOST),
-        port: +configService.get(DATABASE.PORT),
-        username: configService.get(DATABASE.USER),
-        password: configService.get(DATABASE.PASS),
-        database: configService.get(DATABASE.NAME),
-        autoLoadEntities: true, // 是否自动加载实体，指定该选项后，通过 forFeature() 方法注册的每个实体都将自动添加到配置对象的 entities 数组中。
-        synchronize: true, // 是否自动同步数据库
-      } as TypeOrmModuleOptions),
-    }),
+    // TypeOrmModule.forRootAsync({
+    //   inject: [ConfigService],
+    //   useFactory: (configService: ConfigService) => ({
+    //     type: configService.get(DATABASE.TYPE),
+    //     host: configService.get(DATABASE.HOST),
+    //     port: +configService.get(DATABASE.PORT),
+    //     username: configService.get(DATABASE.USER),
+    //     password: configService.get(DATABASE.PASS),
+    //     database: configService.get(DATABASE.NAME),
+    //     autoLoadEntities: true, // 是否自动加载实体，指定该选项后，通过 forFeature() 方法注册的每个实体都将自动添加到配置对象的 entities 数组中。
+    //     synchronize: true, // 是否自动将entity同步数据库
+    //   } as TypeOrmModuleOptions),
+    // }),
+    TypeormCoreModule,
     TypeOrmModule.forFeature([User]),
     MyCacheModule,
     PrismaModule,
